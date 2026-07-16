@@ -27,6 +27,8 @@ echo "Installing python dependencies..."
 "$VENV_DIR/bin/python3" -m pip install --upgrade pip
 "$VENV_DIR/bin/python3" -m pip install graphql-core
 
+sed -i "1s|^.*$|$VENV_DIR python3|" "$TARGET"
+
 echo "Installed to $TARGET"
 
 SHELL_RC=""
