@@ -27,7 +27,7 @@ echo "Installing python dependencies..."
 "$VENV_DIR/bin/python3" -m pip install --upgrade pip
 "$VENV_DIR/bin/python3" -m pip install graphql-core
 
-sed -i "1s|^.*$|$VENV_DIR python3|" "$TARGET"
+sed -i "1s|^.*$|#!$VENV_DIR/bin/python3|" "$TARGET"
 
 echo "Installed to $TARGET"
 
@@ -55,4 +55,4 @@ fi
 echo ""
 echo "Done."
 echo "Restart your shell or run: source $SHELL_RC"
-echo "Then you can use: getgraphqlschema conf.json"
+echo "Then you can use: getgraphqlschema"
