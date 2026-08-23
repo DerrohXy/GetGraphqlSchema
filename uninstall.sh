@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
 INSTALL_DIR="$HOME/.local/bin"
-VENV_DIR="$INSTALL_DIR/getgraphqlschemavenv"
+DATA_DIR="$HOME/.local/share/getgraphqlschema"
+VENV_DIR="$DATA_DIR/venv"
 TARGET="$INSTALL_DIR/getgraphqlschema"
 
 echo "Uninstalling getgraphqlschema..."
@@ -18,3 +19,9 @@ fi
 if [[ -d "$VENV_DIR" ]]; then
   rm -rf "$VENV_DIR"
 fi
+
+if [[ -d "$DATA_DIR" ]] && [ -z "$(ls -A "$DATA_DIR" 2>/dev/null)" ]; then
+  rmdir "$DATA_DIR"
+fi
+
+echo "Done."

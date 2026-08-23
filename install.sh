@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
 INSTALL_DIR="$HOME/.local/bin"
-VENV_DIR="$INSTALL_DIR/getgraphqlschemavenv"
+DATA_DIR="$HOME/.local/share/getgraphqlschema"
+VENV_DIR="$DATA_DIR/venv"
 TARGET="$INSTALL_DIR/getgraphqlschema"
 SOURCE="./getgraphqlschema.py"
 
@@ -14,7 +15,13 @@ if [ ! -f "$SOURCE" ]; then
   exit 1
 fi
 
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Error: python3 is required but was not found on PATH"
+  exit 1
+fi
+
 mkdir -p "$INSTALL_DIR"
+mkdir -p "$DATA_DIR"
 cp "$SOURCE" "$TARGET"
 chmod +x "$TARGET"
 
@@ -27,19 +34,22 @@ echo "Installing python dependencies..."
 "$VENV_DIR/bin/python3" -m pip install --upgrade pip
 "$VENV_DIR/bin/python3" -m pip install graphql-core
 
-sed -i "1s|^.*$|#!$VENV_DIR/bin/python3|" "$TARGET"
+sed -i.bak "1s|.*|#!$VENV_DIR/bin/python3|" "$TARGET"
+rm -f "$TARGET.bak"
 
 echo "Installed to $TARGET"
 
-SHELL_RC=""
-
-if [ -n "$ZSH_VERSION" ]; then
-  SHELL_RC="$HOME/.zshrc"
-elif [ -n "$BASH_VERSION" ]; then
-  SHELL_RC="$HOME/.bashrc"
-else
-  SHELL_RC="$HOME/.profile"
-fi
+case "$(basename "${SHELL:-}")" in
+  zsh)
+    SHELL_RC="$HOME/.zshrc"
+    ;;
+  bash)
+    SHELL_RC="$HOME/.bashrc"
+    ;;
+  *)
+    SHELL_RC="$HOME/.profile"
+    ;;
+esac
 
 PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
 
